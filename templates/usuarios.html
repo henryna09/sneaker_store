@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SneakerStore - Gerenciar Usuários</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-1: #0401FE;
+            --color-2: #301EFE;
+            --color-3: #5C3BFF;
+            --color-4: #8757FF;
+            --color-5: #B374FF;
+            --white: #ffffff;
+            --bg-light: #f4f6fa;
+            --text-dark: #1a1a2e;
+            --text-muted: #70708c;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #f43f5e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- BARRA LATERAL (SIDEBAR) --- */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--color-1), var(--color-3));
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 50px;
+        }
+
+        .sidebar-brand i {
+            font-size: 2rem;
+            transform: rotate(-15deg);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu li.active a, .sidebar-menu a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            backdrop-filter: blur(5px);
+        }
+
+        .sidebar-logout {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 14px 18px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .sidebar-logout:hover {
+            color: var(--danger);
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 40px;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        /* --- CONTAINER DO CARD --- */
+        .content-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--color-2), var(--color-4));
+            color: var(--white);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(48, 30, 254, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(48, 30, 254, 0.4);
+        }
+
+        /* Tabela Dinâmica e Responsiva */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 15px;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid #f1f1f5;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f5;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background-color: rgba(92, 59, 255, 0.02);
+        }
+
+        .badge-id {
+            background: rgba(4, 1, 254, 0.08);
+            color: var(--color-1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 700;
+        }
+
+        .user-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            display: block;
+        }
+        .user-login-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        /* Badge de Perfil Administrativo ou Operacional */
+        .badge-profile {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .profile-admin { background: rgba(4, 1, 254, 0.1); color: var(--color-1); }
+        .profile-user { background: rgba(112, 112, 140, 0.1); color: var(--text-muted); }
+
+        /* Badges de Status (Ativo) */
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .status-active { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+        .status-inactive { background: rgba(244, 63, 94, 0.1); color: var(--danger); }
+
+        /* Botões de Ações */
+        .actions-cell {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-action {
+            background: none;
+            border: none;
+            font-size: 1.15rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .btn-edit { color: var(--warning); }
+        .btn-edit:hover { color: #d97706; }
+        .btn-delete { color: var(--text-muted); }
+        .btn-delete:hover { color: var(--danger); }
+
+        /* --- MODAL ADICIONAR / EDITAR USUÁRIO --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+            background-color: var(--white);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--color-3);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .radio-label input {
+            width: auto;
+            accent-color: var(--color-3);
+        }
+
+        @media (max-width: 992px) {
+            .sidebar { width: 70px; padding: 20px 10px; }
+            .sidebar-brand span, .sidebar-menu a span, .sidebar-logout span { display: none; }
+            .main-content { margin-left: 70px; width: calc(100% - 70px); padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="ri-handbag-line"></i>
+            <span>SNEAKER<span>STORE</span></span>
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{{ url_for('dashboard') }}"><i class="ri-dashboard-line"></i> <span>Dashboard</span></a>
+            </li>
+            <li>
+                <a href="{{ url_for('produtos') }}"><i class="ri-store-2-line"></i> <span>Produtos</span></a>
+            </li>
+            <li>
+                <a href="{{ url_for('categories') or url_for('categorias') }}"><i class="ri-price-tag-3-line"></i> <span>Categorias</span></a>
+            </li>
+            <li class="active">
+                <a href="{{ url_for('usuarios') }}"><i class="ri-user-settings-line"></i> <span>Usuários</span></a>
+            </li>
+            <li>
+                <a href="{{ url_for('vendas') }}"><i class="ri-shopping-bag-3-line"></i> <span>Vendas</span></a>
+            </li>
+        </ul>
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            <i class="ri-logout-box-r-line"></i> <span>Sair</span>
+        </a>
+    </aside>
+
+    <main class="main-content">
+        <header class="main-header">
+            <div>
+                <h1>Usuários</h1>
+                <p style="color: var(--text-muted);">Gerenciamento de credenciais e permissões na tabela <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">usuarios</code></p>
+            </div>
+        </header>
+
+        <section class="content-card">
+            <div class="card-header">
+                <h2>Colaboradores Cadastrados</h2>
+                <button class="btn-primary" id="openModalBtn">
+                    <i class="ri-add-line"></i> Adicionar Usuário
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id_usuario</th>
+                            <th>nome completo / login</th>
+                            <th>perfil de acesso</th>
+                            <th>data cadastro</th>
+                            <th>ativo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Cadastrar Novo Usuário</h2>
+                <i class="ri-close-line close-modal" id="closeModalBtn"></i>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <input type="hidden" id="userDateInsert">
+                
+                <div class="form-group">
+                    <label for="userName">Nome Completo (nome)</label>
+                    <input type="text" id="userName" placeholder="Ex: Felipe Silveira Santos" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="userLogin">Username / Login corporativo (login)</label>
+                    <input type="text" id="userLogin" placeholder="Ex: felipe.santos" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="userPassword">Senha Secreta (senha)</label>
+                    <input type="password" id="userPassword" placeholder="Insira uma senha forte" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="userProfile">Perfil de Acesso (perfil)</label>
+                    <select id="userProfile" required>
+                        <option value="user">Operador / Vendedor (user)</option>
+                        <option value="admin">Administrador Geral (admin)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Status da Conta (ativo - INTEGER)</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="userStatus" value="1" checked> Ativo (1)
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="userStatus" value="0"> Inativo / Bloqueado (0)
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 20px; padding: 14px;">
+                    Salvar Usuário no Sistema
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let mockUsers = [
+            { id_usuario: 1, nome: "Guilherme Henrique", login: "guilherme.admin", perfil: "admin", data_cadastro: "2024-01-15", ativo: 1 },
+            { id_usuario: 2, nome: "Mariana Costa Silva", login: "mariana.vendas", perfil: "user", data_cadastro: "2024-03-22", ativo: 1 },
+            { id_usuario: 3, nome: "Rodrigo Souza Antunes", login: "rodrigo.antigo", perfil: "user", data_cadastro: "2023-11-02", ativo: 0 }
+        ];
+
+        let currentUserId = 4;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const openModalBtn = document.getElementById('openModalBtn');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const userForm = document.getElementById('userForm');
+
+            renderUserTable();
+
+            openModalBtn.addEventListener('click', () => {
+                document.getElementById('modalTitle').innerText = "Cadastrar Novo Usuário";
+                document.getElementById('userId').value = "";
+                document.getElementById('userDateInsert').value = "";
+                userForm.reset();
+                document.getElementById('userPassword').required = true;
+                modalOverlay.classList.add('active');
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                modalOverlay.classList.remove('active');
+            });
+
+            userForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const idVal = document.getElementById('userId').value;
+                const nome = document.getElementById('userName').value;
+                const login = document.getElementById('userLogin').value;
+                const perfil = document.getElementById('userProfile').value;
+                const ativo = parseInt(document.querySelector('input[name="userStatus"]:checked').value);
+                const hoje = new Date().toISOString().split('T')[0];
+
+                if (idVal === "") {
+                    mockUsers.push({
+                        id_usuario: currentUserId++,
+                        nome, login, perfil,
+                        data_cadastro: hoje,
+                        ativo
+                    });
+                } else {
+                    const idx = mockUsers.findIndex(u => u.id_usuario == idVal);
+                    if (idx !== -1) {
+                        const dataOriginal = document.getElementById('userDateInsert').value;
+                        mockUsers[idx] = { id_usuario: parseInt(idVal), nome, login, perfil, data_cadastro: dataOriginal || hoje, ativo };
+                    }
+                }
+
+                renderUserTable();
+                modalOverlay.classList.remove('active');
+                userForm.reset();
+            });
+        });
+
+        function renderUserTable() {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = "";
+
+            mockUsers.forEach(user => {
+                const tr = document.createElement('tr');
+                
+                const profileBadge = user.perfil === 'admin' 
+                    ? '<span class="badge-profile profile-admin">admin</span>' 
+                    : '<span class="badge-profile profile-user">user</span>';
+
+                const statusBadge = user.ativo === 1 
+                    ? '<span class="badge-status status-active">Ativo (1)</span>' 
+                    : '<span class="badge-status status-inactive">Inativo (0)</span>';
+
+                // Formatando data padrão ISO americana para PT-BR
+                const dataFormatada = user.data_cadastro.split('-').reverse().join('/');
+
+                tr.innerHTML = `
+                    <td><span class="badge-id">${user.id_usuario}</span></td>
+                    <td>
+                        <span class="user-title">${user.nome}</span>
+                        <span class="user-login-sub">@${user.login}</span>
+                    </td>
+                    <td>${profileBadge}</td>
+                    <td><strong style="color: #555;">${dataFormatada}</strong></td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="btn-action btn-edit" onclick="editUser(${user.id_usuario})" title="Editar"><i class="ri-edit-line"></i></button>
+                            <button class="btn-action btn-delete" onclick="deleteUser(${user.id_usuario})" title="Excluir"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editUser(id) {
+            const user = mockUsers.find(u => u.id_usuario == id);
+            if (user) {
+                document.getElementById('modalTitle').innerText = `Editar Usuário #${id}`;
+                document.getElementById('userId').value = user.id_usuario;
+                document.getElementById('userDateInsert').value = user.data_cadastro;
+                document.getElementById('userName').value = user.nome;
+                document.getElementById('userLogin').value = user.login;
+                document.getElementById('userPassword').value = "***"; 
+                document.getElementById('userPassword').required = false;
+                document.getElementById('userProfile').value = user.perfil;
+                
+                document.querySelector(`input[name="userStatus"][value="${user.ativo}"]`).checked = true;
+
+                document.getElementById('modalOverlay').classList.add('active');
+            }
+        }
+
+        function deleteUser(id) {
+            if (confirm(`Tem certeza que deseja desvincular e remover permanentemente o usuário de ID ${id} do sistema?`)) {
+                mockUsers = mockUsers.filter(u => u.id_usuario != id);
+                renderUserTable();
+            }
+        }
+    </script>
+</body>
+</html>

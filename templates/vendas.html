@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SneakerStore - Gerenciar Vendas</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-1: #0401FE;
+            --color-2: #301EFE;
+            --color-3: #5C3BFF;
+            --color-4: #8757FF;
+            --color-5: #B374FF;
+            --white: #ffffff;
+            --bg-light: #f4f6fa;
+            --text-dark: #1a1a2e;
+            --text-muted: #70708c;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #f43f5e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- BARRA LATERAL (SIDEBAR) --- */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--color-1), var(--color-3));
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 50px;
+        }
+
+        .sidebar-brand i {
+            font-size: 2rem;
+            transform: rotate(-15deg);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu li.active a, .sidebar-menu a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            backdrop-filter: blur(5px);
+        }
+
+        .sidebar-logout {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 14px 18px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .sidebar-logout:hover {
+            color: var(--danger);
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 40px;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        /* --- CONTAINER DO CARD --- */
+        .content-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--color-2), var(--color-4));
+            color: var(--white);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(48, 30, 254, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(48, 30, 254, 0.4);
+        }
+
+        /* Tabela Dinâmica e Responsiva */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 15px;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid #f1f1f5;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f5;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background-color: rgba(92, 59, 255, 0.02);
+        }
+
+        .badge-id {
+            background: rgba(4, 1, 254, 0.08);
+            color: var(--color-1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 700;
+        }
+
+        .badge-fk {
+            background: rgba(135, 87, 255, 0.1);
+            color: var(--color-4);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .payment-method {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Botões de Ações */
+        .actions-cell {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-action {
+            background: none;
+            border: none;
+            font-size: 1.15rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .btn-edit { color: var(--warning); }
+        .btn-edit:hover { color: #d97706; }
+        .btn-delete { color: var(--text-muted); }
+        .btn-delete:hover { color: var(--danger); }
+
+        /* --- MODAL ADICIONAR / EDITAR VENDA --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+            background-color: var(--white);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--color-3);
+        }
+
+        @media (max-width: 992px) {
+            .sidebar { width: 70px; padding: 20px 10px; }
+            .sidebar-brand span, .sidebar-menu a span, .sidebar-logout span { display: none; }
+            .main-content { margin-left: 70px; width: calc(100% - 70px); padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="ri-handbag-line"></i>
+            <span>SNEAKER<span>STORE</span></span>
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{{ url_for('dashboard') }}"><i class="ri-dashboard-line"></i> <span>Dashboard</span></a>
+            </li>
+            <li>
+                <a href="{{ url_for('produtos') }}"><i class="ri-store-2-line"></i> <span>Produtos</span></a>
+            </li>
+            <li>
+                <a href="{{ url_for('categories') or url_for('categorias') }}"><i class="ri-price-tag-3-line"></i> <span>Categorias</span></a>
+            </li>
+            {% if usuario.perfil == 'admin' %}
+            <li>
+                <a href="{{ url_for('usuarios') }}"><i class="ri-user-settings-line"></i> <span>Usuários</span></a>
+            </li>
+            {% endif %}
+            <li class="active">
+                <a href="{{ url_for('vendas') }}"><i class="ri-shopping-bag-3-line"></i> <span>Vendas</span></a>
+            </li>
+        </ul>
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            <i class="ri-logout-box-r-line"></i> <span>Sair</span>
+        </a>
+    </aside>
+
+    <main class="main-content">
+        <header class="main-header">
+            <div>
+                <h1>Vendas</h1>
+                <p style="color: var(--text-muted);">Acompanhamento de pedidos e notas na tabela <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">vendas</code> do banco</p>
+            </div>
+        </header>
+
+        <section class="content-card">
+            <div class="card-header">
+                <h2>Histórico de Pedidos</h2>
+                <button class="btn-primary" id="openModalBtn">
+                    <i class="ri-add-line"></i> Lançar Nova Venda
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id_venda</th>
+                            <th>id_cliente</th>
+                            <th>id_usuario (vendedor)</th>
+                            <th>data da venda</th>
+                            <th>forma pagamento</th>
+                            <th>valor total</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vendasTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Lançar Nova Venda</h2>
+                <i class="ri-close-line close-modal" id="closeModalBtn"></i>
+            </div>
+            <form id="vendaForm">
+                <input type="hidden" id="vendaId">
+                <input type="hidden" id="vendaDateInsert">
+                
+                <div class="form-group">
+                    <label for="vendaCliente">Cliente Estrangeiro (id_cliente)</label>
+                    <select id="vendaCliente" required>
+                        <option value="">Selecione o comprador...</option>
+                        <option value="1">1 - Carlos Eduardo Lima</option>
+                        <option value="2">2 - Bruna Albuquerque Mendes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="vendaUsuario">Vendedor Responsável (id_usuario)</label>
+                    <select id="vendaUsuario" required>
+                        <option value="">Identifique o vendedor...</option>
+                        <option value="1">1 - Guilherme Henrique (admin)</option>
+                        <option value="2">2 - Mariana Costa Silva (user)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="vendaPagamento">Forma de Pagamento (forma_pagamento)</label>
+                    <select id="vendaPagamento" required>
+                        <option value="PIX">PIX (Instantâneo)</option>
+                        <option value="Cartão de Crédito">Cartão de Crédito</option>
+                        <option value="Dinheiro Espécie">Dinheiro Espécie</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="vendaTotal">Valor Bruto Total (valor_total - DECIMAL)</label>
+                    <input type="number" step="0.01" id="vendaTotal" placeholder="0.00" required>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 20px; padding: 14px;">
+                    Registrar Venda no Banco
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let mockVendas = [
+            { id_venda: 1001, id_cliente: 1, id_usuario: 2, data_venda: "2024-05-10", forma_pagamento: "PIX", valor_total: 1499.90 },
+            { id_venda: 1002, id_cliente: 2, id_usuario: 2, data_venda: "2024-05-12", forma_pagamento: "Cartão de Crédito", valor_total: 999.90 },
+            { id_venda: 1003, id_cliente: 1, id_usuario: 1, data_venda: "2024-05-14", forma_pagamento: "Dinheiro Espécie", valor_total: 449.90 }
+        ];
+
+        let currentVendaId = 1004;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const openModalBtn = document.getElementById('openModalBtn');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const vendaForm = document.getElementById('vendaForm');
+
+            renderVendasTable();
+
+            openModalBtn.addEventListener('click', () => {
+                document.getElementById('modalTitle').innerText = "Lançar Nova Venda";
+                document.getElementById('vendaId').value = "";
+                document.getElementById('vendaDateInsert').value = "";
+                vendaForm.reset();
+                modalOverlay.classList.add('active');
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                modalOverlay.classList.remove('active');
+            });
+
+            vendaForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const idVal = document.getElementById('vendaId').value;
+                const id_cliente = parseInt(document.getElementById('vendaCliente').value);
+                const id_usuario = parseInt(document.getElementById('vendaUsuario').value);
+                const forma_pagamento = document.getElementById('vendaPagamento').value;
+                const valor_total = parseFloat(document.getElementById('vendaTotal').value);
+                const hoje = new Date().toISOString().split('T')[0];
+
+                if (idVal === "") {
+                    mockVendas.push({
+                        id_venda: currentVendaId++,
+                        id_cliente, id_usuario,
+                        data_venda: hoje,
+                        forma_pagamento, valor_total
+                    });
+                } else {
+                    const idx = mockVendas.findIndex(v => v.id_venda == idVal);
+                    if (idx !== -1) {
+                        const dataOriginal = document.getElementById('vendaDateInsert').value;
+                        mockVendas[idx] = { id_venda: parseInt(idVal), id_cliente, id_usuario, data_venda: dataOriginal || hoje, forma_pagamento, valor_total };
+                    }
+                }
+
+                renderVendasTable();
+                modalOverlay.classList.remove('active');
+                vendaForm.reset();
+            });
+        });
+
+        function renderVendasTable() {
+            const tbody = document.getElementById('vendasTableBody');
+            tbody.innerHTML = "";
+
+            mockVendas.forEach(venda => {
+                const tr = document.createElement('tr');
+                
+                const valorFormatado = venda.valor_total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                const dataFormatada = venda.data_venda.split('-').reverse().join('/');
+
+                tr.innerHTML = `
+                    <td><span class="badge-id">${venda.id_venda}</span></td>
+                    <td><span class="badge-fk">Cliente #${venda.id_cliente}</span></td>
+                    <td><span class="badge-fk" style="background: rgba(4, 1, 254, 0.06); color: var(--color-1);">User #${venda.id_usuario}</span></td>
+                    <td><strong>${dataFormatada}</strong></td>
+                    <td><span class="payment-method">${venda.forma_pagamento}</span></td>
+                    <td style="font-weight: 800; color: var(--color-2); font-size: 1.05rem;">${valorFormatado}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="btn-action btn-edit" onclick="editVenda(${venda.id_venda})" title="Editar"><i class="ri-edit-line"></i></button>
+                            <button class="btn-action btn-delete" onclick="deleteVenda(${venda.id_venda})" title="Estornar"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editVenda(id) {
+            const venda = mockVendas.find(v => v.id_venda == id);
+            if (venda) {
+                document.getElementById('modalTitle').innerText = `Editar Venda #${id}`;
+                document.getElementById('vendaId').value = venda.id_venda;
+                document.getElementById('vendaDateInsert').value = venda.data_venda;
+                document.getElementById('vendaCliente').value = venda.id_cliente;
+                document.getElementById('vendaUsuario').value = venda.id_usuario;
+                document.getElementById('vendaTotal').value = venda.valor_total;
+                document.getElementById('vendaPagamento').value = venda.forma_pagamento;
+
+                document.getElementById('modalOverlay').classList.add('active');
+            }
+        }
+
+        function deleteVenda(id) {
+            if (confirm(`Atenção: Deseja realmente estornar e excluir a venda de ID ${id} permanentemente do banco de dados?`)) {
+                mockVendas = mockVendas.filter(v => v.id_venda != id);
+                renderVendasTable();
+            }
+        }
+    </script>
+</body>
+</html>

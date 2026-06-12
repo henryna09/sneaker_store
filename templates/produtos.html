@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SneakerStore - Gerenciar Produtos</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        /* PALETA DE CORES IDENTICA AOS TEMPLATES ANTERIORES */
+        :root {
+            --color-1: #0401FE;
+            --color-2: #301EFE;
+            --color-3: #5C3BFF;
+            --color-4: #8757FF;
+            --color-5: #B374FF;
+            --white: #ffffff;
+            --bg-light: #f4f6fa;
+            --text-dark: #1a1a2e;
+            --text-muted: #70708c;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #f43f5e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- BARRA LATERAL (SIDEBAR) --- */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--color-1), var(--color-3));
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 50px;
+        }
+
+        .sidebar-brand i {
+            font-size: 2rem;
+            transform: rotate(-15deg);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu li.active a, .sidebar-menu a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            backdrop-filter: blur(5px);
+        }
+
+        .sidebar-logout {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 14px 18px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .sidebar-logout:hover {
+            color: var(--danger);
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 40px;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        /* --- CONTAINER DO CARD --- */
+        .content-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--color-2), var(--color-4));
+            color: var(--white);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(48, 30, 254, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(48, 30, 254, 0.4);
+        }
+
+        /* Tabela Dinâmica e Responsiva */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 15px;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid #f1f1f5;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f5;
+            font-size: 0.92rem;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background-color: rgba(92, 59, 255, 0.02);
+        }
+
+        .badge-id {
+            background: rgba(4, 1, 254, 0.08);
+            color: var(--color-1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 700;
+        }
+
+        .badge-fk {
+            background: rgba(135, 87, 255, 0.1);
+            color: var(--color-4);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .product-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            display: block;
+        }
+        .product-brand {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Badges de Status (Ativo) */
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .status-active { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+        .status-inactive { background: rgba(244, 63, 94, 0.1); color: var(--danger); }
+
+        /* Botões de Ações */
+        .actions-cell {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-action {
+            background: none;
+            border: none;
+            font-size: 1.15rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .btn-edit { color: var(--warning); }
+        .btn-edit:hover { color: #d97706; }
+        .btn-delete { color: var(--text-muted); }
+        .btn-delete:hover { color: var(--danger); }
+
+        /* --- MODAL ADICIONAR / EDITAR PRODUTO --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 650px; /* Um pouco mais larga para acomodar duas colunas */
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        /* Formulário em Grid de duas colunas */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+            background-color: var(--white);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--color-3);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            height: 100%;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .radio-label input {
+            width: auto;
+            accent-color: var(--color-3);
+        }
+
+        @media (max-width: 992px) {
+            .sidebar { width: 70px; padding: 20px 10px; }
+            .sidebar-brand span, .sidebar-menu a span, .sidebar-logout span { display: none; }
+            .main-content { margin-left: 70px; width: calc(100% - 70px); padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="ri-handbag-line"></i>
+            <span>SNEAKER<span>STORE</span></span>
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="#"><i class="ri-dashboard-line"></i> <span>Dashboard</span></a>
+            </li>
+            <li class="active">
+                <a href="#"><i class="ri-store-2-line"></i> <span>Produtos</span></a>
+            </li>
+            <li>
+                <a href="#"><i class="ri-price-tag-3-line"></i> <span>Categorias</span></a>
+            </li>
+            <li>
+                <a href="#"><i class="ri-shopping-bag-3-line"></i> <span>Vendas</span></a>
+            </li>
+            <li>
+                <a href="#"><i class="ri-settings-4-line"></i> <span>Configurações</span></a>
+            </li>
+        </ul>
+        <a href="#" class="sidebar-logout">
+            <i class="ri-logout-box-r-line"></i> <span>Sair</span>
+        </a>
+    </aside>
+
+    <main class="main-content">
+        <header class="main-header">
+            <div>
+                <h1>Produtos</h1>
+                <p style="color: var(--text-muted);">Gerenciamento da tabela <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">produtos</code> do banco de dados</p>
+            </div>
+        </header>
+
+        <section class="content-card">
+            <div class="card-header">
+                <h2>Estoque de Tênis</h2>
+                <button class="btn-primary" id="openModalBtn">
+                    <i class="ri-add-line"></i> Adicionar Produto
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id_produto</th>
+                            <th>id_categoria</th>
+                            <th>nome / marca</th>
+                            <th>tamanho</th>
+                            <th>cor</th>
+                            <th>preço custo</th>
+                            <th>preço venda</th>
+                            <th>Estoque</th>
+                            <th>ativo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Cadastrar Novo Produto</h2>
+                <i class="ri-close-line close-modal" id="closeModalBtn"></i>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="prodName">Nome do Tênis (nome)</label>
+                        <input type="text" id="prodName" placeholder="Ex: Air Jordan 1 Retro High" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prodCategory">Categoria (id_categoria)</label>
+                        <select id="prodCategory" required>
+                            <option value="">Selecione uma categoria...</option>
+                            <option value="1">1 - Corrida / Performance</option>
+                            <option value="2">2 - Casual / Sneakerhead</option>
+                            <option value="3">3 - Basquete / Retro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prodBrand">Marca (marca)</label>
+                        <input type="text" id="prodBrand" placeholder="Ex: Nike" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prodSize">Tamanho (tamanho - INTEGER)</label>
+                        <input type="number" id="prodSize" min="10" max="60" placeholder="Ex: 41" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prodColor">Cor Predominante (cor)</label>
+                        <input type="text" id="prodColor" placeholder="Ex: Chicago Red/White" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prodCost">Preço de Custo (preco_custo - DECIMAL)</label>
+                        <input type="number" step="0.01" id="prodCost" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prodPrice">Preço de Venda (preco_venda - DECIMAL)</label>
+                        <input type="number" step="0.01" id="prodPrice" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prodStock">Estoque Inicial (estoque - INTEGER)</label>
+                        <input type="number" id="prodStock" placeholder="Ex: 10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status do Produto (ativo - INTEGER)</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="prodStatus" value="1" checked> Ativo (1)
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="prodStatus" value="0"> Inativo (0)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 25px; padding: 15px;">
+                    Salvar Registro no Banco
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Simulando dados armazenados na tabela "produtos" do banco de dados
+        let mockProducts = [
+            { id_produto: 101, id_categoria: 3, nome: "Air Jordan 1 Lost & Found", marca: "Nike", tamanho: 42, cor: "Vermelho/Branco", preco_custo: 450.00, preco_venda: 1499.90, estoque: 8, ativo: 1 },
+            { id_produto: 102, id_categoria: 1, nome: "Ultraboost Light M", marca: "Adidas", tamanho: 40, cor: "Preto", preco_custo: 380.00, preco_venda: 999.90, estoque: 15, ativo: 1 },
+            { id_produto: 103, id_categoria: 2, nome: "Puma Suede Classic", marca: "Puma", tamanho: 39, cor: "Azul Marinho", preco_custo: 150.00, preco_venda: 449.90, estoque: 0, ativo: 0 }
+        ];
+
+        let currentProductId = 104; // Simulador de AUTO_INCREMENT
+
+        // Mapeamento textual das FK de Categoria apenas para exibição didática
+        const categoryMap = { 1: "Corrida", 2: "Casual", 3: "Basquete" };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const openModalBtn = document.getElementById('openModalBtn');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const productForm = document.getElementById('productForm');
+
+            // Inicializa a tabela ao carregar
+            renderProductTable();
+
+            // Abrir Modal de Cadastro
+            openModalBtn.addEventListener('click', () => {
+                document.getElementById('modalTitle').innerText = "Cadastrar Novo Produto";
+                document.getElementById('productId').value = "";
+                productForm.reset();
+                modalOverlay.classList.add('active');
+            });
+
+            // Fechar Modal
+            closeModalBtn.addEventListener('click', () => {
+                modalOverlay.classList.remove('active');
+            });
+
+            // Intercepta Submissão (Insert/Update)
+            productForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const idVal = document.getElementById('productId').value;
+                const nome = document.getElementById('prodName').value;
+                const id_categoria = parseInt(document.getElementById('prodCategory').value);
+                const marca = document.getElementById('prodBrand').value;
+                const tamanho = parseInt(document.getElementById('prodSize').value);
+                const cor = document.getElementById('prodColor').value;
+                const preco_custo = parseFloat(document.getElementById('prodCost').value);
+                const preco_venda = parseFloat(document.getElementById('prodPrice').value);
+                const estoque = parseInt(document.getElementById('prodStock').value);
+                const ativo = parseInt(document.querySelector('input[name="prodStatus"]:checked').value);
+
+                if (idVal === "") {
+                    // Executa a inserção simulada
+                    const newProduct = {
+                        id_produto: currentProductId++,
+                        id_categoria, nome, marca, tamanho, cor, preco_custo, preco_venda, estoque, ativo
+                    };
+                    mockProducts.push(newProduct);
+                } else {
+                    // Executa a alteração simulada
+                    const idx = mockProducts.findIndex(p => p.id_produto == idVal);
+                    if (idx !== -1) {
+                        mockProducts[idx] = { id_produto: parseInt(idVal), id_categoria, nome, marca, tamanho, cor, preco_custo, preco_venda, estoque, ativo };
+                    }
+                }
+
+                renderProductTable();
+                modalOverlay.classList.remove('active');
+                productForm.reset();
+            });
+        });
+
+        // Renderiza a listagem de registros baseada no Array do Banco
+        function renderProductTable() {
+            const tbody = document.getElementById('productTableBody');
+            tbody.innerHTML = "";
+
+            mockProducts.forEach(prod => {
+                const tr = document.createElement('tr');
+                
+                // Formatação monetária BRL
+                const custoFormatado = prod.preco_custo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                const vendaFormatado = prod.preco_venda.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                
+                // Valida badge de status ativo (1 ou 0)
+                const statusBadge = prod.ativo === 1 
+                    ? '<span class="badge-status status-active">Ativo (1)</span>' 
+                    : '<span class="badge-status status-inactive">Inativo (0)</span>';
+
+                tr.innerHTML = `
+                    <td><span class="badge-id">${prod.id_produto}</span></td>
+                    <td><span class="badge-fk" title="${categoryMap[prod.id_categoria] || 'Sem Categoria'}">${prod.id_categoria}</span></td>
+                    <td>
+                        <span class="product-title">${prod.nome}</span>
+                        <span class="product-brand">${prod.marca}</span>
+                    </td>
+                    <td><strong>${prod.tamanho}</strong></td>
+                    <td>${prod.cor}</td>
+                    <td style="color: #666;">${custoFormatado}</td>
+                    <td style="font-weight: 700; color: var(--color-2);">${vendaFormatado}</td>
+                    <td>${prod.estoque} un</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="btn-action btn-edit" onclick="editProduct(${prod.id_produto})" title="Editar"><i class="ri-edit-line"></i></button>
+                            <button class="btn-action btn-delete" onclick="deleteProduct(${prod.id_produto})" title="Excluir"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Carrega dados no formulário para Edição
+        function editProduct(id) {
+            const prod = mockProducts.find(p => p.id_produto == id);
+            if(prod) {
+                document.getElementById('modalTitle').innerText = `Editar Produto #${id}`;
+                document.getElementById('productId').value = prod.id_produto;
+                document.getElementById('prodName').value = prod.nome;
+                document.getElementById('prodCategory').value = prod.id_categoria;
+                document.getElementById('prodBrand').value = prod.marca;
+                document.getElementById('prodSize').value = prod.tamanho;
+                document.getElementById('prodColor').value = prod.cor;
+                document.getElementById('prodCost').value = prod.preco_custo;
+                document.getElementById('prodPrice').value = prod.preco_venda;
+                document.getElementById('prodStock').value = prod.estoque;
+                
+                // Marca o radio correspondente ao valor de ativo (1 ou 0)
+                document.querySelector(`input[name="prodStatus"][value="${prod.ativo}"]`).checked = true;
+
+                document.getElementById('modalOverlay').classList.add('active');
+            }
+        }
+
+        // Remove um produto do array local (DELETE)
+        function deleteProduct(id) {
+            if (confirm(`Tem certeza que deseja excluir permanentemente o produto de ID ${id} do banco de dados?`)) {
+                mockProducts = mockProducts.filter(p => p.id_produto != id);
+                renderProductTable();
+            }
+        }
+    </script>
+</body>
+</html>

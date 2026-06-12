@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SneakerStore - Cadastro</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --color-1: #0401FE; --color-2: #301EFE; --color-3: #5C3BFF;
+            --color-4: #8757FF; --color-5: #B374FF;
+            --white: #ffffff; --text-dark: #1a1a2e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(135deg, var(--color-1), var(--color-3), var(--color-5));
+            background-size: 400% 400%; animation: gradientAnimation 15s ease infinite;
+            padding: 2rem; position: relative; overflow-x: hidden;
+        }
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .cadastro-container {
+            background: rgba(255, 255, 255, 0.95); padding: 2.5rem; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); width: 100%; max-width: 600px;
+            backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);
+        }
+        .cadastro-header { text-align: center; margin-bottom: 2rem; }
+        .cadastro-header i { font-size: 2.5rem; color: var(--color-2); margin-bottom: 0.5rem; display: inline-block; }
+        .cadastro-header h1 { font-size: 1.8rem; color: var(--text-dark); font-weight: 700; }
+        .cadastro-header p { color: #70708c; font-size: 0.9rem; margin-top: 0.3rem; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+        @media (max-width: 576px) { .form-grid { grid-template-columns: 1fr; } }
+        
+        .form-group { position: relative; }
+        .form-group.full-width { grid-column: span 2; }
+        @media (max-width: 576px) { .form-group.full-width { grid-column: span 1; } }
+        
+        .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text-dark); font-size: 0.9rem; font-weight: 600; }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper i.input-icon { position: absolute; left: 1rem; color: #a0a0c0; font-size: 1.2rem; }
+        .input-wrapper input, .input-wrapper select {
+            width: 100%; padding: 0.8rem 1rem 0.8rem 2.8rem;
+            border: 2px solid #e1e1e9; border-radius: 10px; outline: none;
+            font-size: 0.95rem; color: var(--text-dark); transition: all 0.3s ease; background-color: #fcfcfd;
+        }
+        .input-wrapper select { appearance: none; -webkit-appearance: none; }
+        .input-wrapper input:focus, .input-wrapper select:focus { border-color: var(--color-3); background-color: var(--white); box-shadow: 0 0 0 4px rgba(92, 59, 255, 0.1); }
+        
+        .btn-row { display: flex; gap: 1rem; margin-top: 2rem; }
+        .btn-cadastrar {
+            flex: 2; padding: 0.9rem; background: linear-gradient(to right, var(--color-2), var(--color-4));
+            border: none; border-radius: 10px; color: var(--white); font-size: 1rem; font-weight: 600;
+            cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem;
+            transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(48, 30, 254, 0.3);
+        }
+        .btn-cadastrar:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(48, 30, 254, 0.4); opacity: 0.95; }
+        .btn-limpar {
+            flex: 1; padding: 0.9rem; background: #e1e1e9; border: none; border-radius: 10px;
+            color: #50506a; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+        }
+        .btn-limpar:hover { background: #d4d4dd; }
+        
+        .cadastro-footer { text-align: center; margin-top: 2rem; font-size: 0.9rem; color: #70708c; border-top: 1px solid #eee; padding-top: 1.5rem; }
+        .cadastro-footer a { color: var(--color-2); text-decoration: none; font-weight: 600; }
+        .cadastro-footer a:hover { text-decoration: underline; }
+        
+        .flash-success { background-color: #d1e7dd; color: #0f5132; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.85rem; text-align: center; border: 1px solid #badbcc; }
+        .flash-danger { background-color: #f8d7da; color: #842029; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.85rem; text-align: center; border: 1px solid #f5c2c7; }
+    </style>
+</head>
+<body>
+
+<div class="cadastro-container">
+    <div class="cadastro-header">
+        <i class="ri-user-add-line"></i>
+        <h1>Criar Nova Conta</h1>
+        <p>Cadastre-se utilizando seu e-mail para acessar o SneakerStore</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for cat, msg in messages %}
+        <div class="flash-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form action="/cadastro" method="POST">
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label>Nome Completo *</label>
+                <div class="input-wrapper">
+                    <i class="ri-user-line input-icon"></i>
+                    <input type="text" name="nome" placeholder="Ex: João Silva" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>CPF</label>
+                <div class="input-wrapper">
+                    <i class="ri-id-card-line input-icon"></i>
+                    <input type="text" name="cpf" placeholder="000.000.000-00" maxlength="14">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Telefone</label>
+                <div class="input-wrapper">
+                    <i class="ri-phone-line input-icon"></i>
+                    <input type="text" name="telefone" placeholder="(00) 00000-0000" maxlength="15">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>E-mail (Login de Acesso) *</label>
+                <div class="input-wrapper">
+                    <i class="ri-mail-line input-icon"></i>
+                    <input type="email" name="email" placeholder="seu-email@provedor.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Senha *</label>
+                <div class="input-wrapper">
+                    <i class="ri-lock-line input-icon"></i>
+                    <input type="password" name="senha" placeholder="Digite sua senha" required>
+                </div>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Perfil de Acesso</label>
+                <div class="input-wrapper">
+                    <i class="ri-shield-user-line input-icon"></i>
+                    <select name="perfil">
+                        <option value="Vendedor">Vendedor</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="submit" class="btn-cadastrar">
+                <i class="ri-user-add-line"></i> Cadastrar Usuário
+            </button>
+            <button type="reset" class="btn-limpar">Limpar</button>
+        </div>
+    </form>
+
+    <div class="cadastro-footer">
+        Já tem conta? <a href="/login">Entrar no sistema</a>
+    </div>
+</div>
+
+<script>
+    // Máscara CPF
+    document.querySelector('[name="cpf"]').addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g,'');
+        v = v.replace(/(\d{3})(\d)/,'$1.$2');
+        v = v.replace(/(\d{3})(\d)/,'$1.$2');
+        v = v.replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+        e.target.value = v;
+    });
+    // Máscara Telefone
+    document.querySelector('[name="telefone"]').addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g,'');
+        v = v.replace(/^(\d{2})(\d)/,'($1) $1');
+        v = v.replace(/(\d{5})(\d)/,'$1-$2');
+        e.target.value = v;
+    });
+</script>
+</body>
+</html>
